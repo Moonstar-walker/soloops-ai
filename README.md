@@ -7,10 +7,12 @@ SoloOps AI 面向独立开发者、自由职业者等超级个体，把获客、
 
 ## 在线体验
 
-- GitHub Pages：<https://moonstar-walker.github.io/soloops-ai/>
-- WorkBuddy 托管版（云端大模型）：<https://soloops-ai.app.workbuddy.host/?sharecode=FCNN7RCGYO>
+- **GitHub Pages（纯静态版）**：<https://moonstar-walker.github.io/soloops-ai/>
+- **WorkBuddy 托管版（接入云端大模型 · 推荐体验 AI 生成）**：<https://soloops-ai.app.workbuddy.host/?sharecode=FCNN7RCGYO>
 
 > 纯静态站点，打开即玩，无需登录。个人数据仅保存在当前浏览器 localStorage。
+>
+> 说明：云端大模型只接受 WorkBuddy 发布域名（`soloops-ai.app.workbuddy.host`）的请求，`github.io` 域名的模型请求会被浏览器 CORS 拦截，页面会自动切换到内置规则引擎，因此 **GitHub Pages 版仍可完整游玩全部功能，但 AI 生成结果由本地规则引擎产出**；想看真实大模型流式生成，请使用上方 WorkBuddy 托管版。
 
 ## 可以玩什么
 
