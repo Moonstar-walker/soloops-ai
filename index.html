@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoloOps AI · 单人公司智能经营操作系统</title>
+<meta name="description" content="SoloOps AI —— 把获客、内容、客服、合同、记账交给 AI 员工，一个人也能拥有一支团队。">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- ================= 侧边栏 ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <div class="brand-name">SoloOps <span>AI</span></div>
+        <div class="brand-sub">单人公司智能经营操作系统</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="主导航">
+      <button class="nav-item active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+        <span>经营总览</span>
+      </button>
+      <button class="nav-item" data-view="command">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
+        <span>指挥台</span>
+      </button>
+      <button class="nav-item" data-view="agents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.8.2 5 2.3 5 5.1"/></svg>
+        <span>智能体团队</span>
+      </button>
+      <button class="nav-item" data-view="ledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.6"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2" fill="currentColor" stroke="none"/><path d="M6.5 6V4.6A1.6 1.6 0 0 1 8.1 3h7.8a1.6 1.6 0 0 1 1.6 1.6V6"/></svg>
+        <span>经营账本</span>
+      </button>
+      <button class="nav-item" data-view="compliance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.2 2.8 7.6 7 9.8 4.2-2.2 7-5.6 7-9.8V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>
+        <span>合规与政策</span>
+      </button>
+      <button class="nav-item" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.8"/></svg>
+        <span>任务记录</span>
+      </button>
+    </nav>
+
+    <div class="side-card">
+      <div class="side-card-k">OPC 模式</div>
+      <p>一个人 + 一支 AI 团队 = 一家公司。<br>你负责判断与决策，Agent 负责执行。</p>
+    </div>
+    <div class="side-foot">
+      <button class="link-btn" id="resetBtn" type="button">重置演示数据</button>
+      <span class="side-ver">v1.0 · 演示版</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ================= 主内容 ================= -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开导航">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="topbar-title">
+        <div class="eyebrow" id="viewEyebrow">SOLOOPS 工作台</div>
+        <div class="view-title" id="viewTitle">经营总览</div>
+      </div>
+      <div class="top-actions">
+        <div class="engine-pill checking" id="enginePill" title="AI 引擎状态">
+          <span class="dot"></span><span id="engineText">检测 AI 引擎…</span>
+        </div>
+        <button class="btn ghost sm" id="helpBtn" type="button">怎么玩</button>
+      </div>
+    </header>
+
+    <!-- ========== 经营总览 ========== -->
+    <section class="view active" id="view-overview">
+      <div class="hero">
+        <div class="hero-main">
+          <div class="hero-tag">OPC · 单人公司智能经营操作系统</div>
+          <h2>一个人的公司，<br>也能有一整支 AI 团队。</h2>
+          <p>把获客、内容、客服、合同、记账交给 AI 员工。你只负责判断与决策，剩下的让它跑。</p>
+          <div class="hero-actions">
+            <button class="btn light" type="button" data-goto="command">去指挥台下达任务 →</button>
+            <button class="btn dark-ghost" type="button" data-goto="agents">认识 AI 团队</button>
+          </div>
+        </div>
+        <div class="hero-team" id="heroTeam"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="card" id="ovAgentsCard"></div>
+        <div class="card" id="ovHealthCard"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" id="ovRecentCard"></div>
+        <div class="card" id="ovQuickCard"></div>
+      </div>
+    </section>
+
+    <!-- ========== 指挥台 ========== -->
+    <section class="view" id="view-command">
+      <div class="view-head">
+        <div>
+          <h2>指挥台</h2>
+          <p>用人话下达任务，SoloOps 自动识别意图、拆解步骤、派给对应的 AI 员工执行，再由你审核。</p>
+        </div>
+        <div class="model-wrap">
+          <label for="modelSelect">AI 模型</label>
+          <select class="select" id="modelSelect" disabled>
+            <option>检测中…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card command-card">
+        <div class="command-input-wrap">
+          <textarea id="commandInput" rows="3" maxlength="500" placeholder="例如：给新客户出一份报价，并准备一份服务合同"></textarea>
+          <div class="command-foot">
+            <span class="char-count" id="charCount">0 / 500</span>
+            <button class="btn primary" id="runBtn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+              <span id="runBtnText">运行任务</span>
+            </button>
+          </div>
+        </div>
+        <div class="chips" id="promptChips"></div>
+        <p class="command-tip">AI 会先识别意图并派单；生成内容均标注「AI 生成 · 请人工审核」。演示额度有限，请勿频繁调用。</p>
+      </div>
+
+      <div class="card pipeline-card hidden" id="pipelineCard">
+        <div class="card-head">
+          <h3>执行过程</h3>
+          <span class="tag" id="taskEngineTag">AI 引擎</span>
+        </div>
+        <div class="pipeline" id="pipeline"></div>
+      </div>
+
+      <div id="resultsWrap"></div>
+    </section>
+
+    <!-- ========== 智能体团队 ========== -->
+    <section class="view" id="view-agents">
+      <div class="view-head">
+        <div>
+          <h2>智能体团队</h2>
+          <p>四位 AI 员工各有专长。你不需要雇人，只需要把任务说清楚。</p>
+        </div>
+      </div>
+      <div class="agents-grid" id="agentsGrid"></div>
+      <div class="card flow-card">
+        <div class="card-head"><h3>一次任务是怎么完成的</h3><span class="muted">多智能体协作链路</span></div>
+        <div class="flow-strip">
+          <div class="flow-node"><b>①</b><span>意图识别</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><b>②</b><span>任务规划</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><b>③</b><span>分配 AI 员工</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><b>④</b><span>调用工具</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><b>⑤</b><span>生成结果</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><b>⑥</b><span>人工审核</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 经营账本 ========== -->
+    <section class="view" id="view-ledger">
+      <div class="view-head">
+        <div>
+          <h2>经营账本</h2>
+          <p>每一笔收支都算数。账本决定你的利润率，也决定经营健康度。</p>
+        </div>
+        <span class="tag warn-soft">已预置示例账本 · 可自由增删</span>
+      </div>
+      <div class="kpi-grid" id="ledgerStats"></div>
+      <div class="card">
+        <div class="card-head">
+          <h3>近 6 个月收支</h3>
+          <div class="legend"><span class="lg income">收入</span><span class="lg expense">支出</span></div>
+        </div>
+        <div class="chart" id="ledgerChart"></div>
+      </div>
+      <div class="grid-2 ledger-grid">
+        <div class="card">
+          <div class="card-head"><h3>记一笔</h3></div>
+          <form id="ledgerForm" class="form" autocomplete="off">
+            <div class="seg" id="typeSeg">
+              <button type="button" class="seg-btn active" data-type="income">收入</button>
+              <button type="button" class="seg-btn" data-type="expense">支出</button>
+            </div>
+            <label class="field"><span>金额（元）</span><input class="input" id="amountInput" type="number" min="0.01" step="0.01" placeholder="例如 1200" required></label>
+            <label class="field"><span>分类</span><select class="select" id="categorySelect"></select></label>
+            <label class="field"><span>备注</span><input class="input" id="noteInput" maxlength="40" placeholder="例如：海报设计项目首款"></label>
+            <label class="field"><span>日期</span><input class="input" id="dateInput" type="date" required></label>
+            <button class="btn primary block" type="submit">+ 记入账本</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>收支明细</h3><span class="muted" id="ledgerCount"></span></div>
+          <div class="ledger-list" id="ledgerList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 合规与政策 ========== -->
+    <section class="view" id="view-compliance">
+      <div class="view-head">
+        <div>
+          <h2>合规与政策</h2>
+          <p>AI 用得越深，边界越要清楚。这里是你的合规检查清单与上海 OPC 政策雷达。</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>合规知识库</h3><span class="muted">点击展开</span></div>
+          <div id="kbList" class="kb-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>合规自查清单</h3><span class="tag" id="checkTag">0 / 6</span></div>
+          <div class="progress"><div class="progress-bar" id="checkBar"></div></div>
+          <div id="checkList" class="check-list"></div>
+          <p class="footnote">完成自查会提升经营健康度中的「合规力」。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>上海 OPC 政策雷达</h3><span class="muted">公开信息整理 · 以官方发布为准</span></div>
+        <div id="policyList" class="policy-list"></div>
+        <p class="footnote">政策信息来自上海市政府、市国资委、市市场监管局等官网公开报道（检索于 2026-12）；具体申报条件与补贴标准以官方最新文件为准。</p>
+      </div>
+    </section>
+
+    <!-- ========== 任务记录 ========== -->
+    <section class="view" id="view-history">
+      <div class="view-head">
+        <div>
+          <h2>任务记录</h2>
+          <p>每一次 AI 执行都有迹可循：用了哪个引擎、走了哪些步骤、结果你是否采纳。</p>
+        </div>
+        <div class="filter" id="historyFilter">
+          <button type="button" class="filter-btn active" data-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-filter="pending">待审核</button>
+          <button type="button" class="filter-btn" data-filter="approved">已采纳</button>
+          <button type="button" class="filter-btn" data-filter="dismissed">已回滚</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= 帮助弹窗 ================= -->
+<div class="modal-backdrop" id="helpModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="使用说明">
+    <div class="modal-head">
+      <h3>30 秒上手 SoloOps AI</h3>
+      <button class="icon-btn" id="closeHelp" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <ol class="howto">
+        <li><b>去「指挥台」下一条人话任务</b><br>比如：“给新客户出一份报价，并准备一份服务合同”。SoloOps 会拆成子任务，派给对应的 AI 员工。</li>
+        <li><b>看 AI 团队协作并审核结果</b><br>每个结果都标注「AI 生成 · 请人工审核」。满意就「采纳」，不满意就「回滚」。</li>
+        <li><b>把经营补齐</b><br>在「经营账本」记一笔，在「合规与政策」完成自查，经营健康度会实时变化。</li>
+      </ol>
+      <div class="modal-tip">
+        无需登录即可体验；个人数据只保存在当前浏览器本地。示例账本与 Agent 输出仅用于产品演示，不构成财务、法律或投资意见。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
