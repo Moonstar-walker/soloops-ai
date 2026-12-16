@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SoloOps AI · 单人公司智能经营操作系统</title>
-<meta name="description" content="SoloOps AI —— 把获客、内容、客服、合同、记账交给 AI 员工，一个人也能拥有一支团队；支持一键唤起 WPS、微信、飞书交付结果。">
+<meta name="description" content="SoloOps AI —— 把获客、内容、客服、合同、记账交给 AI 员工，一个人也能拥有一支团队；支持一键唤起 WPS、微信、飞书、腾讯会议、QQ 交付结果。">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=1.2.1">
 </head>
 <body>
 <div class="app">
@@ -57,7 +60,7 @@
     </div>
     <div class="side-foot">
       <button class="link-btn" id="resetBtn" type="button">重置演示数据</button>
-      <span class="side-ver">v1.1 · 演示版</span>
+      <span class="side-ver">v1.2 · 演示版</span>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -73,6 +76,7 @@
         <div class="view-title" id="viewTitle">经营总览</div>
       </div>
       <div class="top-actions">
+        <span class="app-version" style="font-size:11px;color:#8B93B0;font-weight:600;white-space:nowrap;" title="当前版本">v1.2</span>
         <div class="engine-pill checking" id="enginePill" title="AI 引擎状态">
           <span class="dot"></span><span id="engineText">检测 AI 引擎…</span>
         </div>
@@ -346,9 +350,9 @@
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=1.2.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
-<script src="extapps.js"></script>
-<script src="app.js"></script>
+<script src="extapps.js?v=1.2.1"></script>
+<script src="app.js?v=1.2.1"></script>
 </body>
 </html>
