@@ -115,7 +115,7 @@
       }
     }
   };
-  const APP_ORDER = ['wps', 'wechat', 'feishu', 'tencentmeeting', 'qq'];
+  const APP_ORDER = ['wps', 'wechat', 'tencentmeeting', 'qq', 'feishu'];
   const SCENARIOS = {
     doc: { label: '文档处理', verb: '生成文档并唤起', action: '生成文档并唤起 WPS' },
     notify: { label: '消息通知', verb: '复制并唤起', action: '复制并唤起' },

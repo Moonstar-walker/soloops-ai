@@ -728,8 +728,11 @@ a { color: var(--primary); }
 .ext-app-card { grid-column: span 2; }
 .ext-app-card:nth-child(4), .ext-app-card:nth-child(5) { grid-column: span 3; }
 @media (max-width: 1180px) {
-  .ext-grid { grid-template-columns: 1fr; }
+  .ext-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ext-app-card, .ext-app-card:nth-child(4), .ext-app-card:nth-child(5) { grid-column: auto; }
+}
+@media (max-width: 760px) {
+  .ext-grid { grid-template-columns: 1fr; }
 }
 
 /* 弹窗在含“会议号 / QQ 号”可选字段时保持一屏可操作 */
