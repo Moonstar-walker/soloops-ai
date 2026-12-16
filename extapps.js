@@ -63,9 +63,59 @@
       downloadLabel: '获取飞书客户端',
       loginGuide: '在飞书登录页点击「重新登录」或切换企业 / 账号，完成验证后回到本页继续。',
       loginSteps: ['打开飞书客户端或网页版', '若提示登录失效，重新扫码 / 验证码登录', '确认目标企业与会话可正常访问', '回到 SoloOps 点击「我已完成重新登录」']
+    },
+    tencentmeeting: {
+      id: 'tencentmeeting', name: '腾讯会议', short: '腾讯会议', mark: '会', cls: 'meeting',
+      role: '视频会议 · 会议邀请',
+      desc: '复制会议邀请或议程内容并唤起腾讯会议；填写会议号可直达入会，未安装时提供网页版与下载页。',
+      supports: ['collab'],
+      scheme: 'wemeet://',
+      schemeLabel: 'wemeet:// 协议',
+      web: 'https://meeting.tencent.com/',
+      webLabel: '打开腾讯会议网页版',
+      download: 'https://meeting.tencent.com/download/',
+      downloadLabel: '获取腾讯会议客户端',
+      loginGuide: '打开腾讯会议客户端，确认已登录（支持微信、手机号或企业账号）；登录失效时重新登录后回到本页。',
+      loginSteps: ['打开腾讯会议客户端', '若停留在登录页或提示登录失效，请重新登录 / 验证', '确认可以进入主界面或会议列表', '回到 SoloOps 点击「我已完成重新登录」'],
+      option: {
+        key: 'meetingCode', label: '会议号（选填）', placeholder: '例如 123456789；填写后直接拉起会议入会',
+        hint: '留空仅唤起腾讯会议客户端；填写后将使用 wemeet://page/inmeeting?meeting_code=… 直达入会。',
+        validate: /^\d{6,12}$/, invalidMsg: '会议号应为 6–12 位数字'
+      },
+      schemeFor: function (v) {
+        if (v) return 'wemeet://page/inmeeting?meeting_code=' + encodeURIComponent(v);
+        return 'wemeet://';
+      }
+    },
+    qq: {
+      id: 'qq', name: 'QQ', short: 'QQ', mark: 'Q', cls: 'qq',
+      role: '即时消息 · 协作沟通',
+      desc: '复制消息或协作内容并唤起 QQ；填写 QQ 号 / 群号可直达会话，未安装时提供官网与下载页。',
+      supports: ['notify', 'collab'],
+      scheme: 'tencent://message/?uin=qq&Site=soloops&Menu=yes',
+      schemeLabel: 'tencent:// 协议',
+      web: 'https://im.qq.com/',
+      webLabel: '打开 QQ 官网',
+      download: 'https://im.qq.com/download/',
+      downloadLabel: '获取 QQ 客户端',
+      loginGuide: '打开 QQ 客户端，确认已登录 QQ 账号；若登录失效，请在登录页重新登录或扫码后回到本页。',
+      loginSteps: ['打开 PC QQ 客户端', '若停留在登录页或提示登录失效，请扫码 / 输入账号重新登录', '确认联系人与群列表可正常打开', '回到 SoloOps 点击「我已完成重新登录」'],
+      option: {
+        key: 'qq', label: 'QQ 号 / 群号（选填）', placeholder: '例如 123456789；填写后直达该会话',
+        hint: '留空仅唤起 QQ 客户端；填写后 PC 端使用 tencent://message 直达会话，移动端使用 mqq://。',
+        validate: /^\d{5,12}$/, invalidMsg: 'QQ 号或群号应为 5–12 位数字'
+      },
+      schemeFor: function (v) {
+        const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        if (mobile) {
+          return v ? ('mqq://im/chat?chat_type=wpa&uin=' + encodeURIComponent(v) + '&version=1&src_type=web') : 'mqq://';
+        }
+        return v ? ('tencent://message/?uin=' + encodeURIComponent(v) + '&Site=soloops&Menu=yes')
+                 : 'tencent://message/?uin=qq&Site=soloops&Menu=yes';
+      }
     }
   };
-  const APP_ORDER = ['wps', 'wechat', 'feishu'];
+  const APP_ORDER = ['wps', 'wechat', 'feishu', 'tencentmeeting', 'qq'];
   const SCENARIOS = {
     doc: { label: '文档处理', verb: '生成文档并唤起', action: '生成文档并唤起 WPS' },
     notify: { label: '消息通知', verb: '复制并唤起', action: '复制并唤起' },
@@ -77,8 +127,8 @@
   /* ---------------- 本地状态 ---------------- */
   function defaultExt() {
     return {
-      consent: { wps: false, wechat: false, feishu: false },
-      auth: { wps: 'unverified', wechat: 'unverified', feishu: 'unverified' },
+      consent: { wps: false, wechat: false, feishu: false, tencentmeeting: false, qq: false },
+      auth: { wps: 'unverified', wechat: 'unverified', feishu: 'unverified', tencentmeeting: 'unverified', qq: 'unverified' },
       log: []
     };
   }
@@ -184,6 +234,33 @@
       '（由 SoloOps AI 生成 · 请人工审核后对外使用）'
     ].join('\n');
   }
+  function sampleMeeting() {
+    return [
+      '【腾讯会议邀请】SoloOps AI 项目周会',
+      '',
+      '时间：本周五 14:00–14:30',
+      '会议号：请在腾讯会议客户端输入（或会前由主持人补充）',
+      '',
+      '议题：',
+      '1. 外部应用联动验收（WPS / 微信 / 飞书 / 腾讯会议 / QQ）',
+      '2. 下周迭代计划与分工',
+      '',
+      '入会方式：打开腾讯会议 → 加入会议 → 输入会议号；也可点击会议邀请链接加入。',
+      '（由 SoloOps AI 生成 · 请人工核对时间与会议号后发送）'
+    ].join('\n');
+  }
+  function sampleQQNotify() {
+    return [
+      '【项目进度通知】SoloOps AI',
+      '',
+      '您好，本周已完成以下内容：',
+      '1. 报价方案与合同初稿已生成，供您确认',
+      '2. 经营账本已更新本月收支',
+      '',
+      '如有修改意见，请直接在此会话回复，谢谢。',
+      '（由 SoloOps AI 生成 · 请人工审核后发送）'
+    ].join('\n');
+  }
   function sampleCollab() {
     return [
       '【协作请求】SoloOps AI · 外部应用联调进度同步',
@@ -199,6 +276,15 @@
   function presetFor(appId, scenario) {
     if (appId === 'wps') {
       return { title: '服务报价单（草稿）', content: sampleQuote(), filename: 'SoloOps-服务报价单草稿' };
+    }
+    if (appId === 'tencentmeeting') {
+      return { title: '项目周会 · 会议邀请与议程', content: sampleMeeting(), filename: 'SoloOps-会议邀请与议程' };
+    }
+    if (appId === 'qq') {
+      if (scenario === 'collab') {
+        return { title: 'QQ 协作沟通：本周进度同步', content: sampleCollab(), filename: 'SoloOps-协作请求' };
+      }
+      return { title: '给 QQ 客户的进度通知', content: sampleQQNotify(), filename: 'SoloOps-进度通知' };
     }
     if (scenario === 'collab') {
       return { title: '项目协作：本周进度同步', content: sampleCollab(), filename: 'SoloOps-协作请求' };
@@ -218,15 +304,16 @@
   }
 
   /* ---------------- 唤起与文档生成 ---------------- */
-  function attemptLaunch(appId) {
+  function attemptLaunch(appId, schemeUrl) {
     const cfg = APPS[appId];
+    const target = schemeUrl || cfg.scheme;
     let w = null;
-    try { w = window.open(cfg.scheme, '_blank'); } catch (e) { w = null; }
+    try { w = window.open(target, '_blank'); } catch (e) { w = null; }
     if (!w) {
       try {
         const ifr = document.createElement('iframe');
         ifr.style.display = 'none';
-        ifr.src = cfg.scheme;
+        ifr.src = target;
         document.body.appendChild(ifr);
         setTimeout(() => { try { ifr.remove(); } catch (e) { /* ignore */ } }, 2500);
         return { mode: 'iframe' };
@@ -234,7 +321,7 @@
         return { mode: 'failed' };
       }
     }
-    if (cfg.scheme.indexOf('http') !== 0) {
+    if (target.indexOf('http') !== 0) {
       // 自定义协议：新窗口仅用于触发系统协议，随后关闭空白页
       setTimeout(() => { try { w.close(); } catch (e) { /* ignore */ } }, 1800);
     }
@@ -328,7 +415,7 @@
     if (!grid) return;
     const authed = APP_ORDER.filter((id) => ext.consent[id]).length;
     const tag = $('#extSummaryTag');
-    if (tag) tag.textContent = '统一入口 · 已授权 ' + authed + ' / 3';
+    if (tag) tag.textContent = '统一入口 · 已授权 ' + authed + ' / ' + APP_ORDER.length;
 
     grid.innerHTML = APP_ORDER.map((id) => {
       const a = APPS[id];
@@ -341,7 +428,7 @@
       const authBtn = auth === 'verified' ? '' :
         '<button class="ext-link" type="button" data-ext-auth="' + id + '">' + (auth === 'expired' ? '我已重新登录' : '标记为已登录') + '</button>';
       const actions = a.supports.map((sc) => {
-        const label = sc === 'doc' ? '打开文档处理' : (sc === 'notify' ? '发送消息通知' : '发起协作沟通');
+        const label = id === 'tencentmeeting' ? '邀请会议 / 入会' : (sc === 'doc' ? '打开文档处理' : (sc === 'notify' ? '发送消息通知' : '发起协作沟通'));
         return '<button class="btn primary sm ext-action-btn" type="button" data-ext-open="' + id + '" data-ext-scenario="' + sc + '">' + label + '</button>';
       }).join('');
       return '<div class="card ext-app-card">' +
@@ -367,7 +454,9 @@
     const items = [
       { id: 'quote', app: 'wps', scenario: 'doc', mark: 'W', cls: 'wps', title: '用 WPS 打开报价草稿', sub: '文档处理 · 生成 .doc 并唤起 WPS' },
       { id: 'report', app: 'wechat', scenario: 'notify', mark: '微', cls: 'wechat', title: '把本月经营快报发到微信', sub: '消息通知 · 复制内容并唤起微信' },
-      { id: 'collab', app: 'feishu', scenario: 'collab', mark: '飞', cls: 'feishu', title: '在飞书发起项目协作', sub: '协作沟通 · 复制内容并唤起飞书' }
+      { id: 'collab', app: 'feishu', scenario: 'collab', mark: '飞', cls: 'feishu', title: '在飞书发起项目协作', sub: '协作沟通 · 复制内容并唤起飞书' },
+      { id: 'meeting', app: 'tencentmeeting', scenario: 'collab', mark: '会', cls: 'meeting', title: '用腾讯会议发起周会邀请', sub: '会议协作 · 可填会议号直达入会' },
+      { id: 'qq', app: 'qq', scenario: 'notify', mark: 'Q', cls: 'qq', title: '把进度通知发到 QQ', sub: '即时消息 · 可填 QQ 号直达会话' }
     ];
     wrap.innerHTML = items.map((it) =>
       '<button class="ext-preset" type="button" data-ext-preset="' + it.id + '">' +
@@ -438,6 +527,7 @@
       app: appId, scenario: scenario,
       title: opts.title || preset.title,
       content: opts.content || preset.content,
+      optionValue: opts.optionValue || '',
       filename: opts.filename || preset.filename || preset.title,
       clipboard: 'checking', checkDone: false,
       copied: false, docOk: false, copyTried: false,
@@ -521,17 +611,33 @@
       ' 登录。<button class="ext-link" type="button" data-ext-act="confirm-login">我已登录</button></div>';
   }
 
+  function readyStepsFor(s) {
+    const a = APPS[s.app];
+    if (s.app === 'wps') {
+      return ['生成一份 Word 兼容的 .doc 文档并触发浏览器下载', '把正文同步复制到剪贴板作为备用', '尝试唤起 WPS（Deeplink：ksoxz://xz.wps.cn/open），或改用金山文档网页版', '你在 WPS 中打开下载的文档，或新建文档后粘贴正文继续编辑'];
+    }
+    if (s.app === 'tencentmeeting') {
+      return ['把会议邀请 / 议程内容复制到剪贴板', '填写会议号时按 wemeet://page/inmeeting?meeting_code=… 直达入会；留空则唤起腾讯会议客户端（wemeet://）', '你在腾讯会议中入会或点击「快速会议」，把已复制内容用于会议邀请或会前说明', '浏览器不会自动发送邀请或入会，请人工确认'];
+    }
+    if (s.app === 'qq') {
+      return ['把消息内容复制到剪贴板', '填写 QQ 号 / 群号时 PC 端用 tencent://message 直达会话，移动端用 mqq://；留空仅唤起 QQ（tencent:// / mqq://）', '你在 QQ 中确认接收人与内容，按 Ctrl/⌘+V 粘贴', '浏览器不会自动代发消息，发送前请人工确认'];
+    }
+    if (s.scenario === 'collab') {
+      return ['把协作内容复制到剪贴板', '尝试唤起 ' + a.name + ' 客户端（' + a.schemeLabel + '）', '你在 ' + a.name + ' 中打开项目群 / 协作会话，粘贴并 @ 相关成员', '浏览器不会自动代发消息，发送前请人工确认'];
+    }
+    return ['把通知内容复制到剪贴板', '尝试唤起 ' + a.name + ' 客户端（' + a.schemeLabel + '）', '你在 ' + a.name + ' 中选择接收人 / 会话，按 Ctrl/⌘+V 粘贴', '浏览器不会自动代发消息，发送前请人工确认'];
+  }
+
   function renderReady() {
     if (!session) return;
     const a = APPS[session.app];
     const clip = clipboardText(session.clipboard);
     const auth = ext.auth[session.app];
     const authCls = auth === 'verified' ? 'ok' : auth === 'expired' ? 'warn' : 'idle';
-    const steps = session.app === 'wps'
-      ? ['生成一份 Word 兼容的 .doc 文档并触发浏览器下载', '把正文同步复制到剪贴板作为备用', '尝试唤起 WPS（Deeplink：ksoxz://xz.wps.cn/open），或改用金山文档网页版', '你在 WPS 中打开下载的文档，或新建文档后粘贴正文继续编辑']
-      : session.scenario === 'collab'
-        ? ['把协作内容复制到剪贴板', '尝试唤起 ' + a.name + ' 客户端（' + a.schemeLabel + '）', '你在 ' + a.name + ' 中打开项目群 / 协作会话，粘贴并 @ 相关成员', '浏览器不会自动代发消息，发送前请人工确认']
-        : ['把通知内容复制到剪贴板', '尝试唤起 ' + a.name + ' 客户端（' + a.schemeLabel + '）', '你在 ' + a.name + ' 中选择接收人 / 会话，按 Ctrl/⌘+V 粘贴', '浏览器不会自动代发消息，发送前请人工确认'];
+    const steps = readyStepsFor(session);
+    const optHtml = a.option
+      ? '<label class="ext-field"><span>' + esc(a.option.label) + '</span><input class="input" id="extOptionInput" type="text" inputmode="numeric" maxlength="16" autocomplete="off" value="' + esc(session.optionValue || '') + '" placeholder="' + esc(a.option.placeholder) + '"><small class="ext-opt-hint">' + esc(a.option.hint) + '</small></label>'
+      : '';
     setBody(appBanner(session) +
       '<div class="ext-checks">' +
       '<span class="ext-chip ok">✓ 已授权唤起</span>' +
@@ -540,6 +646,7 @@
       '</div>' + authNote() +
       '<div class="ext-form">' +
       '<label class="ext-field"><span>标题</span><input class="input" id="extTitleInput" type="text" maxlength="80" value="' + esc(session.title) + '"></label>' +
+      optHtml +
       '<label class="ext-field"><span>内容（可编辑）<em id="extCharCount">' + session.content.length + ' 字</em></span>' +
       '<textarea class="input ext-textarea" id="extContentInput" rows="6" spellcheck="false">' + esc(session.content) + '</textarea></label>' +
       '</div>' +
@@ -553,7 +660,9 @@
       '</div>');
     const ti = $('#extTitleInput');
     const ci = $('#extContentInput');
+    const oi = $('#extOptionInput');
     if (ti) ti.addEventListener('input', () => { if (session) session.title = ti.value; });
+    if (oi) oi.addEventListener('input', () => { if (session) session.optionValue = oi.value.trim(); });
     if (ci) ci.addEventListener('input', () => {
       if (!session) return;
       session.content = ci.value;
@@ -582,17 +691,38 @@
     if (!session) return;
     const a = APPS[session.app];
     const isDoc = session.app === 'wps';
-    const steps = isDoc
-      ? ['在 WPS 中打开刚下载的文档（浏览器下载目录中的 ' + esc(safeFilename(session.filename || session.title)) + '.doc）',
+    let steps;
+    if (isDoc) {
+      steps = ['在 WPS 中打开刚下载的文档（浏览器下载目录中的 ' + esc(safeFilename(session.filename || session.title)) + '.doc）',
         '若没有找到文件，可在金山文档网页版新建文档，粘贴已复制的正文（Ctrl/⌘+V）',
-        '编辑并保存后，在 WPS / 金山文档中分享或协作']
-      : session.scenario === 'collab'
-        ? ['切换到 ' + esc(a.name) + ' 客户端，打开目标项目群或协作会话',
-          '在输入框按 Ctrl/⌘+V 粘贴已复制的协作内容',
-          '按需 @ 相关成员，确认内容后手动发送']
-        : ['切换到 ' + esc(a.name) + ' 客户端，选择要通知的联系人或群聊',
-          '在输入框按 Ctrl/⌘+V 粘贴已复制的通知内容',
-          '核对接收人与内容后手动发送'];
+        '编辑并保存后，在 WPS / 金山文档中分享或协作'];
+    } else if (session.app === 'tencentmeeting') {
+      const code = session.optionValue || '';
+      steps = code
+        ? ['已按会议号 ' + esc(code) + ' 尝试直达入会，请在腾讯会议客户端确认',
+          '如需邀请他人，可点击会议中的「邀请」并粘贴已复制的议程 / 说明',
+          '会议结束后回到本页点击「我已完成」']
+        : ['在腾讯会议主界面点击「加入会议」输入会议号，或点击「快速会议」发起会议',
+          '如需发送会前说明 / 议程，按 Ctrl/⌘+V 粘贴已复制的内容',
+          '完成后回到本页点击「我已完成」'];
+    } else if (session.app === 'qq') {
+      const target = session.optionValue || '';
+      steps = target
+        ? ['QQ 已尝试打开与 ' + esc(target) + ' 的会话窗口',
+          '在输入框按 Ctrl/⌘+V 粘贴已复制的内容，核对后发送',
+          '完成后回到本页点击「我已完成」']
+        : ['QQ 已尝试唤起；若停留在登录页，请扫码或输入账号登录',
+          '选择联系人或群（也可返回本页填写 QQ 号 / 群号后重试直达）',
+          '在输入框按 Ctrl/⌘+V 粘贴内容，确认后手动发送'];
+    } else if (session.scenario === 'collab') {
+      steps = ['切换到 ' + esc(a.name) + ' 客户端，打开目标项目群或协作会话',
+        '在输入框按 Ctrl/⌘+V 粘贴已复制的协作内容',
+        '按需 @ 相关成员，确认内容后手动发送'];
+    } else {
+      steps = ['切换到 ' + esc(a.name) + ' 客户端，选择要通知的联系人或群聊',
+        '在输入框按 Ctrl/⌘+V 粘贴已复制的通知内容',
+        '核对接收人与内容后手动发送'];
+    }
     const docBox = isDoc
       ? ('<div class="ext-status-box ' + (session.docOk ? 'ok' : 'warn') + '"><b>' + (session.docOk ? 'Word 文档已生成' : 'Word 文档生成未成功') + '</b><span>' +
         (session.docOk ? '已触发下载 ' + esc(safeFilename(session.filename || session.title)) + '.doc；在 WPS 中打开即可继续编辑。' : '可点击「仅生成文档」重试，或改用金山文档网页版粘贴正文。') + '</span></div>')
@@ -631,6 +761,7 @@
       '<a class="btn ghost" href="' + esc(a.download) + '" target="_blank" rel="noopener" data-ext-act="fallback-link" data-ext-detail="打开下载页">去下载 ' + esc(a.short) + ' ↗</a>' +
       '<a class="btn ghost" href="' + esc(a.web) + '" target="_blank" rel="noopener" data-ext-act="fallback-link" data-ext-detail="改用网页版">' + esc(a.webLabel) + ' ↗</a>' +
       '<button class="btn ghost" type="button" data-ext-act="login-expired">我这边提示登录失效</button>' +
+      '<button class="btn ghost" type="button" data-ext-act="cancel">关闭</button>' +
       '</div>');
   }
 
@@ -643,8 +774,19 @@
     if (!session) return;
     const ti = $('#extTitleInput');
     const ci = $('#extContentInput');
+    const oi = $('#extOptionInput');
+    const appDef = APPS[session.app];
     if (ti) session.title = ti.value.trim() || session.title;
     if (ci) session.content = ci.value;
+    if (appDef.option) {
+      const ov = oi ? oi.value.trim() : String(session.optionValue || '').trim();
+      session.optionValue = ov;
+      if (ov && appDef.option.validate && !appDef.option.validate.test(ov)) {
+        toast(appDef.option.invalidMsg, 'warn');
+        if (oi) oi.focus();
+        return;
+      }
+    }
     if (!String(session.content || '').trim()) {
       toast('内容为空，先写点要交付的内容', 'warn');
       return;
@@ -669,9 +811,10 @@
       if (session.app === 'wps') docOk = downloadDoc(session);
       copyPromise = copyText(session.content);
       session.copyTried = true;
-      if (mock === 'ok') { launched = { mode: 'mock' }; }
-      else if (mock === 'fail') { launched = { mode: 'mock-fail' }; }
-      else { launched = attemptLaunch(session.app); }
+      const scheme = appDef.schemeFor ? appDef.schemeFor(session.optionValue || '') : appDef.scheme;
+      if (mock === 'ok') { launched = { mode: 'mock', scheme: scheme }; }
+      else if (mock === 'fail') { launched = { mode: 'mock-fail', scheme: scheme }; }
+      else { launched = attemptLaunch(session.app, scheme); }
     } catch (e) {
       launched = { mode: 'failed' };
       copyPromise = Promise.resolve(false);
@@ -830,16 +973,13 @@
     const presetBtn = t.closest && t.closest('[data-ext-preset]');
     if (presetBtn) {
       const id = presetBtn.dataset.extPreset;
-      if (id === 'quote') {
-        const p = presetFor('wps', 'doc');
-        open({ app: 'wps', scenario: 'doc', title: p.title, content: p.content, filename: p.filename });
-      } else if (id === 'report') {
-        const p = presetFor('wechat', 'notify');
-        open({ app: 'wechat', scenario: 'notify', title: p.title, content: p.content, filename: p.filename });
-      } else if (id === 'collab') {
-        const p = presetFor('feishu', 'collab');
-        open({ app: 'feishu', scenario: 'collab', title: p.title, content: p.content, filename: p.filename });
-      }
+      const map = {
+        quote: ['wps', 'doc'], report: ['wechat', 'notify'], collab: ['feishu', 'collab'],
+        meeting: ['tencentmeeting', 'collab'], qq: ['qq', 'notify']
+      };
+      const pair = map[id] || map.quote;
+      const p = presetFor(pair[0], pair[1]);
+      open({ app: pair[0], scenario: pair[1], title: p.title, content: p.content, filename: p.filename });
       return;
     }
     const authBtn = t.closest && t.closest('[data-ext-auth]');

@@ -744,6 +744,8 @@
         '<button class="ext-btn" data-extapp="wps" data-extscenario="doc" type="button" disabled><i class="ext-dot wps">W</i>WPS 文档</button>' +
         '<button class="ext-btn" data-extapp="wechat" data-extscenario="notify" type="button" disabled><i class="ext-dot wechat">微</i>微信通知</button>' +
         '<button class="ext-btn" data-extapp="feishu" data-extscenario="notify" type="button" disabled><i class="ext-dot feishu">飞</i>飞书通知</button>' +
+        '<button class="ext-btn" data-extapp="tencentmeeting" data-extscenario="collab" type="button" disabled><i class="ext-dot meeting">会</i>腾讯会议</button>' +
+        '<button class="ext-btn" data-extapp="qq" data-extscenario="notify" type="button" disabled><i class="ext-dot qq">Q</i>QQ 消息</button>' +
         '</div>' +
         '</div>';
     }).join('');
