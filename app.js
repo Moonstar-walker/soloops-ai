@@ -217,6 +217,7 @@
     agents: { title: '智能体团队', eyebrow: 'AI TEAM' },
     ledger: { title: '经营账本', eyebrow: 'FINANCE' },
     compliance: { title: '合规与政策', eyebrow: 'COMPLIANCE & POLICY' },
+    connectors: { title: '应用联动', eyebrow: 'APP BRIDGE' },
     history: { title: '任务记录', eyebrow: 'ACTIVITY LOG' }
   };
 
@@ -432,6 +433,7 @@
     if (name === 'ledger') renderLedger();
     if (name === 'compliance') renderCompliance();
     if (name === 'history') renderHistory();
+    if (name === 'connectors' && window.SoloOpsExt) window.SoloOpsExt.render();
     window.scrollTo(0, 0);
   }
 
@@ -737,12 +739,34 @@
         '<button class="btn tiny ghost" data-act="copy" type="button" disabled>复制</button>' +
         '<button class="btn tiny ghost" data-act="dismiss" type="button" disabled>回滚</button>' +
         '<button class="btn tiny primary" data-act="approve" type="button" disabled>采纳</button>' +
-        '</div></div></div>';
+        '</div></div>' +
+        '<div class="result-ext"><span class="ext-label">交付到</span>' +
+        '<button class="ext-btn" data-extapp="wps" data-extscenario="doc" type="button" disabled><i class="ext-dot wps">W</i>WPS 文档</button>' +
+        '<button class="ext-btn" data-extapp="wechat" data-extscenario="notify" type="button" disabled><i class="ext-dot wechat">微</i>微信通知</button>' +
+        '<button class="ext-btn" data-extapp="feishu" data-extscenario="notify" type="button" disabled><i class="ext-dot feishu">飞</i>飞书通知</button>' +
+        '</div>' +
+        '</div>';
     }).join('');
 
     wrap.querySelectorAll('.result-card').forEach((card) => {
       const idx = Number(card.dataset.ridx);
       card.addEventListener('click', (e) => {
+        const extBtn = e.target.closest('button[data-extapp]');
+        if (extBtn) {
+          if (extBtn.disabled || !window.SoloOpsExt) return;
+          const tk = state.tasks.find((t) => t.id === wrap.dataset.taskId);
+          const rr = tk && (tk.results || [])[idx];
+          if (!rr) return;
+          const appId = extBtn.dataset.extapp;
+          window.SoloOpsExt.open({
+            app: appId,
+            scenario: extBtn.dataset.extscenario || (appId === 'wps' ? 'doc' : 'notify'),
+            title: rr.title + ' · ' + clip(tk.prompt, 36),
+            content: rr.text || '',
+            filename: 'SoloOps-' + rr.title
+          });
+          return;
+        }
         const btn = e.target.closest('button[data-act]');
         if (!btn || btn.disabled) return;
         handleResultAction(card, wrap.dataset.taskId, idx, btn.dataset.act);
@@ -892,7 +916,7 @@
         body.innerHTML = renderMd(text);
         engineEl.textContent = usedCloud ? '云端 AI 生成' : '本地规则引擎生成（演示）';
         card.classList.remove('streaming');
-        card.querySelectorAll('.result-actions button').forEach((b) => { b.disabled = false; });
+        card.querySelectorAll('.result-actions button, .result-ext button').forEach((b) => { b.disabled = false; });
         log('「' + r.title + '」生成完成（' + (usedCloud ? '云端 AI' : '本地规则引擎') + '）');
         saveState();
       }
@@ -1109,6 +1133,35 @@
 
   /* ---------------- 初始化 ---------------- */
   function init() {
+    // 供应用联动模块复用
+    window.SoloOpsToast = toast;
+    window.SoloOpsBridge = {
+      getLedgerExport: function () {
+        const s = computeLedgerStats();
+        const now = new Date();
+        const mk = monthKey(ymd(now));
+        const title = '本月经营快报（' + now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月）';
+        const items = state.ledger.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+        const lines = [];
+        lines.push('# ' + title);
+        lines.push('');
+        lines.push('- 本月收入：' + money(s.income) + '（' + s.incomeCount + ' 笔）');
+        lines.push('- 本月支出：' + money(s.expense) + '（' + s.expenseCount + ' 笔）');
+        lines.push('- 本月净利：' + money(s.profit) + '，利润率 ' + s.margin.toFixed(1) + '%');
+        lines.push('');
+        lines.push('## 收支明细');
+        items.slice(0, 12).forEach((it) => {
+          lines.push('- ' + it.date + ' ｜ ' + (it.type === 'income' ? '收入' : '支出') + ' ｜ ' + (it.note || it.category) + ' ｜ ' + (it.type === 'income' ? '+' : '-') + money(it.amount));
+        });
+        if (items.length > 12) lines.push('- … 其余 ' + (items.length - 12) + ' 笔见 SoloOps 经营账本');
+        lines.push('');
+        lines.push('## 说明');
+        lines.push('- 数据来自 SoloOps AI 经营账本（示例记录已标注「示例」），请人工核对后对外发送。');
+        lines.push('- 本内容由 SoloOps AI 生成，不构成财务、法律或投资建议。');
+        return { title: title, content: lines.join('\n'), filename: 'SoloOps-经营快报-' + mk };
+      }
+    };
+
     // Hero 团队
     $('#heroTeam').innerHTML = AGENT_ORDER.map((id) => {
       const a = AGENTS[id];
@@ -1144,9 +1197,10 @@
 
     // 重置演示数据
     $('#resetBtn').addEventListener('click', () => {
-      if (!confirm('确定要重置演示数据吗？账本、任务记录与合规清单都会恢复初始状态。')) return;
+      if (!confirm('确定要重置演示数据吗？账本、任务记录、合规清单，以及应用联动的授权、登录状态与调用记录都会恢复初始状态。')) return;
       state = defaultState();
       saveState();
+      if (window.SoloOpsExt) window.SoloOpsExt.reset();
       renderOverview(); renderAgents(); renderLedger(); renderCompliance(); renderHistory();
       showView(currentView);
       toast('已重置为示例数据', 'success');

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SoloOps AI · 单人公司智能经营操作系统</title>
-<meta name="description" content="SoloOps AI —— 把获客、内容、客服、合同、记账交给 AI 员工，一个人也能拥有一支团队。">
+<meta name="description" content="SoloOps AI —— 把获客、内容、客服、合同、记账交给 AI 员工，一个人也能拥有一支团队；支持一键唤起 WPS、微信、飞书交付结果。">
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -41,6 +41,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.2 2.8 7.6 7 9.8 4.2-2.2 7-5.6 7-9.8V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>
         <span>合规与政策</span>
       </button>
+      <button class="nav-item" data-view="connectors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <span>应用联动</span>
+      </button>
       <button class="nav-item" data-view="history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.8"/></svg>
         <span>任务记录</span>
@@ -53,7 +57,7 @@
     </div>
     <div class="side-foot">
       <button class="link-btn" id="resetBtn" type="button">重置演示数据</button>
-      <span class="side-ver">v1.0 · 演示版</span>
+      <span class="side-ver">v1.1 · 演示版</span>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -179,7 +183,10 @@
           <h2>经营账本</h2>
           <p>每一笔收支都算数。账本决定你的利润率，也决定经营健康度。</p>
         </div>
-        <span class="tag warn-soft">已预置示例账本 · 可自由增删</span>
+        <div class="head-actions">
+          <button class="btn ghost sm" id="ledgerExportBtn" type="button">导出到 WPS</button>
+          <span class="tag warn-soft">已预置示例账本 · 可自由增删</span>
+        </div>
       </div>
       <div class="kpi-grid" id="ledgerStats"></div>
       <div class="card">
@@ -238,6 +245,46 @@
       </div>
     </section>
 
+    <!-- ========== 应用联动 ========== -->
+    <section class="view" id="view-connectors">
+      <div class="view-head">
+        <div>
+          <h2>应用联动</h2>
+          <p>把 AI 结果交付到日常工具：统一唤起 WPS、微信、飞书，覆盖文档处理、消息通知与协作沟通。</p>
+        </div>
+        <span class="tag mint-soft" id="extSummaryTag">统一入口 · 已授权 0 / 3</span>
+      </div>
+
+      <div class="card ext-flow-card">
+        <div class="card-head"><h3>统一唤起流程</h3><span class="muted">所有应用与场景共用同一套流程、权限校验与失败处理</span></div>
+        <div class="ext-flow">
+          <div class="ext-flow-step"><b>①</b><span>权限校验</span><small>唤起授权 · 剪贴板权限 · 登录状态</small></div>
+          <div class="ext-flow-arrow">→</div>
+          <div class="ext-flow-step"><b>②</b><span>准备内容</span><small>复制正文 / 生成 Word 文档</small></div>
+          <div class="ext-flow-arrow">→</div>
+          <div class="ext-flow-step"><b>③</b><span>唤起应用</span><small>WPS · 微信 · 飞书</small></div>
+          <div class="ext-flow-arrow">→</div>
+          <div class="ext-flow-step"><b>④</b><span>确认 / 降级</span><small>我已完成 · 重试 · 网页版 · 下载</small></div>
+        </div>
+        <p class="footnote">浏览器安全边界：网页不能直接代发消息或写入本机文档。SoloOps 会先复制内容或生成 .doc 文档，再唤起对应客户端；未安装、登录失效或唤起失败时，统一提供重试、复制、网页版与下载入口。</p>
+      </div>
+
+      <div class="ext-grid" id="extAppGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>一键联动场景</h3><span class="muted">点一下体验完整流程</span></div>
+          <div class="ext-presets" id="extPresets"></div>
+          <p class="footnote">场景内容来自当前账本或内置示例；在结果卡中，也可以把任一条 AI 结果直接交付到 WPS、微信或飞书。</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>外联调用记录</h3><button class="btn tiny ghost" id="extClearLog" type="button">清空记录</button></div>
+          <div class="ext-log-list" id="extLogList"></div>
+          <p class="footnote">记录只保存在当前浏览器，包含应用、场景、状态与处理结果，便于复盘每次唤起。</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== 任务记录 ========== -->
     <section class="view" id="view-history">
       <div class="view-head">
@@ -271,6 +318,7 @@
         <li><b>去「指挥台」下一条人话任务</b><br>比如：“给新客户出一份报价，并准备一份服务合同”。SoloOps 会拆成子任务，派给对应的 AI 员工。</li>
         <li><b>看 AI 团队协作并审核结果</b><br>每个结果都标注「AI 生成 · 请人工审核」。满意就「采纳」，不满意就「回滚」。</li>
         <li><b>把经营补齐</b><br>在「经营账本」记一笔，在「合规与政策」完成自查，经营健康度会实时变化。</li>
+        <li><b>把结果交付出去</b><br>在结果卡或「应用联动」里，一键唤起 WPS、微信、飞书：先校验授权与登录状态，再复制内容或生成文档，失败时自动给出重试、网页版与下载方案。</li>
       </ol>
       <div class="modal-tip">
         无需登录即可体验；个人数据只保存在当前浏览器本地。示例账本与 Agent 输出仅用于产品演示，不构成财务、法律或投资意见。
@@ -279,10 +327,28 @@
   </div>
 </div>
 
+
+<!-- ================= 外部应用唤起弹窗 ================= -->
+<div class="modal-backdrop" id="extModal" aria-hidden="true">
+  <div class="modal ext-modal" role="dialog" aria-modal="true" aria-label="唤起外部应用">
+    <div class="modal-head">
+      <div class="ext-modal-head">
+        <span class="ext-logo" id="extModalIco">W</span>
+        <div><h3 id="extModalTitle">唤起外部应用</h3><div class="ext-modal-sub" id="extModalSub"></div></div>
+      </div>
+      <button class="icon-btn" id="closeExtModal" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="extModalBody"></div>
+  </div>
+</div>
+
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="extapps.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
