@@ -648,7 +648,7 @@
       '<label class="ext-field"><span>标题</span><input class="input" id="extTitleInput" type="text" maxlength="80" value="' + esc(session.title) + '"></label>' +
       optHtml +
       '<label class="ext-field"><span>内容（可编辑）<em id="extCharCount">' + session.content.length + ' 字</em></span>' +
-      '<textarea class="input ext-textarea" id="extContentInput" rows="6" spellcheck="false">' + esc(session.content) + '</textarea></label>' +
+      '<textarea class="input ext-textarea" id="extContentInput" rows="' + (a.option ? 4 : 5) + '" spellcheck="false">' + esc(session.content) + '</textarea></label>' +
       '</div>' +
       '<div class="ext-steps"><b>接下来会发生什么</b><ol>' + steps.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ol></div>' +
       '<p class="ext-small">说明：受浏览器安全限制，SoloOps 不能直接代发消息或写入本机文档；应用负责准备内容并唤起客户端，最后一步由你确认完成。</p>' +

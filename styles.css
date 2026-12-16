@@ -731,3 +731,9 @@ a { color: var(--primary); }
   .ext-grid { grid-template-columns: 1fr; }
   .ext-app-card, .ext-app-card:nth-child(4), .ext-app-card:nth-child(5) { grid-column: auto; }
 }
+
+/* 弹窗在含“会议号 / QQ 号”可选字段时保持一屏可操作 */
+.ext-modal { max-height: 92vh; padding: 18px 22px 18px; }
+.ext-modal .ext-banner { margin-bottom: 10px; }
+.ext-modal .ext-steps { margin-bottom: 8px; }
+.ext-modal .ext-small { margin-bottom: 8px; }
